@@ -1,0 +1,63 @@
+# Real Estate Scouting Agent — runtime configuration.
+# Values here are the *starting point*; criteria_state in the DB is the live,
+# meta-controller-adjusted copy of the criteria/delay fields (see rl/adapters.py).
+
+criteria:
+  rooms_min: 4.0
+  rooms_max: 5.0
+  price_target_ils: 6000
+  price_tolerance_pct: 20        # initial band -> 4800-7200 ILS
+  towns:
+    "Pardes Hanna": 1.0           # preference weight, 0 = ignored/dropped
+    "Harish": 0.6
+  layout_required: ["penthouse", "ground_floor_garden"]   # OR condition
+  condition_required: ["new", "renovated"]
+
+stealth:
+  delay_range_s: [8, 30]
+  micro_delay_range_s: [0.3, 1.5]
+  max_pages_per_source_per_run: 5
+  locale: "he-IL"
+  timezone_id: "Asia/Jerusalem"
+
+rl:
+  ucb1_c: 1.4
+  reduced_cadence_every_n_runs: 3
+  reduced_cadence_min_pulls: 5
+  demotion_consecutive_failures: 5
+  demotion_block_signals_trailing10: 3
+  meta_controller_trailing_runs: 5
+  reward_weights:
+    per_visit:
+      match: 0.5
+      freshness: 0.2
+      detection: 0.2
+      efficiency: 0.1
+    per_run:
+      matches: 0.35
+      freshness: 0.20
+      block_avoidance: 0.20
+      new_sources: 0.10
+      efficiency: 0.15
+
+discovery:
+  interval_days: 7
+  trial_budget_per_run: 2
+  max_trials_before_reject: 3
+  min_relevant_listings_to_promote: 3
+  search_backend: duckduckgo_html   # pluggable, see discovery/search_backends.py
+
+proxy:
+  enabled: false                  # pluggable seam only, no rotation logic behind it in v1
+  provider: null
+  endpoint: null
+  username: null
+  password: null
+
+report:
+  match_probability_horizon_days: 14
+  probability_window_days: 30
+  output_dir: "data/reports"
+
+run:
+  time_budget_s: 900              # soft budget for one episode (15 min)

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Real Estate Scout — Run #{{ run['id'] if run else '?' }}</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f7f7f5; --fg: #1a1a1a; --card: #ffffff; --border: #e0ddd6;
+    --accent: #b5651d; --muted: #6b6b6b; --good: #2e7d32; --bad: #c62828;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161513; --fg: #ececec; --card: #201f1c; --border: #3a3833; --muted: #a8a29a; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--fg); margin: 0; padding: 1.5rem;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    line-height: 1.5; max-width: 900px; margin-inline: auto;
+  }
+  h1 { font-size: 1.4rem; margin-bottom: 0.2rem; }
+  h2 { font-size: 1.1rem; margin-top: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 0.3rem; }
+  .meta { color: var(--muted); font-size: 0.85rem; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; margin-bottom: 0.75rem; overflow-x: auto; }
+  .listing-title { font-weight: 600; }
+  .badge { display: inline-block; font-size: 0.75rem; padding: 0.1rem 0.5rem; border-radius: 999px; border: 1px solid var(--border); margin-inline-end: 0.3rem; }
+  .badge.penthouse { background: rgba(181,101,29,0.15); }
+  .badge.garden { background: rgba(46,125,50,0.15); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+  th, td { text-align: left; padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--border); }
+  .stat-row { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+  .stat { min-width: 140px; }
+  .stat .value { font-size: 1.3rem; font-weight: 700; }
+  .stat .label { color: var(--muted); font-size: 0.8rem; }
+  .prob-good { color: var(--good); }
+  .prob-low { color: var(--bad); }
+  .empty { color: var(--muted); font-style: italic; }
+  ul.recs li { margin-bottom: 0.4rem; }
+  a { color: var(--accent); }
+  [dir="auto"] { unicode-bidi: plaintext; }
+</style>
+</head>
+<body>
+
+<h1>Real Estate Scout — Run #{{ run['id'] if run else '?' }}</h1>
+<p class="meta">
+  Generated {{ generated_utc }} UTC
+  {% if run %}· started {{ run['started_utc'] }} · duration {{ '%.0f'|format(run['duration_s'] or 0) }}s
+  · {{ run['sources_succeeded'] }}/{{ run['sources_attempted'] }} sources succeeded{% endif %}
+</p>
+
+<h2>Current matching listings ({{ matching_listings|length }})</h2>
+{% if matching_listings %}
+  {% for l in matching_listings %}
+  <div class="card">
+    <div class="listing-title" dir="auto">{{ l['title'] or l['url'] }}</div>
+    <div>
+      {% if l['is_penthouse'] %}<span class="badge penthouse">Penthouse</span>{% endif %}
+      {% if l['is_ground_floor'] and l['has_garden'] %}<span class="badge garden">Ground + Garden</span>{% endif %}
+      <span class="badge">{{ l['town'] or 'Unknown town' }}</span>
+      <span class="badge">{{ l['rooms'] }} rooms</span>
+      <span class="badge">₪{{ l['price_ils'] }}</span>
+      <span class="badge">score {{ '%.2f'|format(l['match_score']) }}</span>
+    </div>
+    <p class="meta">Source: {{ l['source_name'] }} · first seen {{ l['first_seen_utc'] }}</p>
+    <p><a href="{{ l['url'] }}">{{ l['url'] }}</a></p>
+  </div>
+  {% endfor %}
+{% else %}
+  <p class="empty">No listings currently match your criteria. Check back next run — the report's recommendations section below has notes on why.</p>
+{% endif %}
+
+<h2>Reward score &amp; trend</h2>
+<div class="stat-row">
+  <div class="stat">
+    <div class="value">{{ '%.2f'|format(run['reward_total'] or 0) if run else 'n/a' }}</div>
+    <div class="label">This run's reward (0-1)</div>
+  </div>
+  <div class="stat">
+    <div class="value">{{ reward_sparkline_svg|safe if reward_sparkline_svg else '—' }}</div>
+    <div class="label">Last {{ reward_history|length }} runs</div>
+  </div>
+</div>
+{% if reward_history %}
+<table>
+  <tr><th>Run</th><th>Started</th><th>Reward</th><th>Matches</th><th>New sources</th><th>Blocks</th></tr>
+  {% for r in reward_history|reverse %}
+  <tr>
+    <td>#{{ r['id'] }}</td>
+    <td>{{ r['started_utc'] }}</td>
+    <td>{{ '%.2f'|format(r['reward_total'] or 0) }}</td>
+    <td>{{ r['listings_matching'] }}</td>
+    <td>{{ r['new_sources_discovered'] }}</td>
+    <td>{{ r['block_events'] }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endif %}
+
+<h2>Newly discovered sources</h2>
+{% if promoted_sources %}
+  <p><strong>Promoted (now active):</strong></p>
+  <ul>{% for c in promoted_sources %}<li dir="auto">{{ c['domain_or_handle'] }} — <a href="{{ c['url'] }}">{{ c['url'] }}</a></li>{% endfor %}</ul>
+{% endif %}
+{% if rejected_sources %}
+  <p><strong>Trialed and rejected:</strong></p>
+  <ul>{% for c in rejected_sources %}<li dir="auto">{{ c['domain_or_handle'] }} — {{ c['rejected_reason'] }}</li>{% endfor %}</ul>
+{% endif %}
+{% if pending_manual_sources %}
+  <p><strong>Candidate groups/channels found — add manually (login required, not auto-joined):</strong></p>
+  <ul>{% for c in pending_manual_sources %}<li dir="auto">[{{ c['kind'] }}] <a href="{{ c['url'] }}">{{ c['url'] }}</a></li>{% endfor %}</ul>
+{% endif %}
+{% if not promoted_sources and not rejected_sources and not pending_manual_sources %}
+  <p class="empty">No new sources found since the last report.</p>
+{% endif %}
+
+<h2>Statistical probability of a match within {{ overall_probability.horizon_days }} days</h2>
+<div class="stat-row">
+  <div class="stat">
+    <div class="value {{ 'prob-good' if overall_probability.probability >= 0.5 else 'prob-low' }}">{{ '%.0f'|format(overall_probability.probability * 100) }}%</div>
+    <div class="label">Overall ({{ overall_probability.confidence }} confidence)</div>
+  </div>
+  <div class="stat">
+    <div class="value {{ 'prob-good' if ph_probability.probability >= 0.5 else 'prob-low' }}">{{ '%.0f'|format(ph_probability.probability * 100) }}%</div>
+    <div class="label">Pardes Hanna ({{ ph_probability.confidence }} confidence)</div>
+  </div>
+  <div class="stat">
+    <div class="value {{ 'prob-good' if harish_probability.probability >= 0.5 else 'prob-low' }}">{{ '%.0f'|format(harish_probability.probability * 100) }}%</div>
+    <div class="label">Harish ({{ harish_probability.confidence }} confidence)</div>
+  </div>
+</div>
+<p class="meta">
+  Estimated via a Gamma-Poisson model over this agent's own match history (last {{ overall_probability.days_observed }} days,
+  {{ overall_probability.matches_observed }} matches observed). Confidence is "low" until a few weeks of history accumulate —
+  treat early estimates as a rough prior, not a forecast.
+</p>
+
+<h2>Recommendations</h2>
+{% if recommendations %}
+<ul class="recs">
+  {% for rec in recommendations %}<li>{{ rec }}</li>{% endfor %}
+</ul>
+{% else %}
+  <p class="empty">No adaptations or notable recommendations this run.</p>
+{% endif %}
+
+</body>
+</html>

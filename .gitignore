@@ -34,3 +34,11 @@ Thumbs.db
 playwright-browsers/
 .sleuth-progress.json
 lib/
+
+# real_estate_agent runtime state (SQLite DB, reports, browser sessions, secrets)
+real_estate_agent/data/
+real_estate_agent/.venv/
+*.db
+*.db-journal
+*.sqlite3
+.env
