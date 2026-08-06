@@ -242,6 +242,12 @@ Probability language is ICD 203 exclusively.
 
 ---
 
+## Other subsystems in this repo
+
+`real_estate_agent/` is a separate, self-contained tool unrelated to the OSINT skill above: a local, self-evolving real-estate scouting agent that runs on Android via Termux + cron. See [`real_estate_agent/README.md`](real_estate_agent/README.md) for setup.
+
+---
+
 It is nearly 2 a.m. The mug is cold and has been cold for a long time. Sarah has not moved from the desk in three hours. On the screen: a single document, a chain of attributed findings, each one carrying a source grade, a hash, a confidence rating from a fixed scale. The forty-seven tabs are gone. The beneficial owner with two spellings of his surname is one person and always was. The gap between March and July 2021 has a label: outstanding line of inquiry, flagged for follow-up. Hypothesis 2 is alive. Hypothesis 1 is dead.
 
 She reads the summary back. The transfers are very likely part of a sanctions evasion scheme. Very likely. 80 to 95 percent.

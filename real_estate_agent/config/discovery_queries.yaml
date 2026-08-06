@@ -1,0 +1,37 @@
+# Query templates for source discovery (discovery/search.py).
+# Final queries are the cartesian product of `towns` x `intents`, minus anything
+# already covering a known source domain.
+
+towns:
+  - "פרדס חנה"
+  - "פרדס חנה כרכור"
+  - "חריש"
+
+intents:
+  - "דירה להשכרה"
+  - "דירת גן להשכרה"
+  - "פנטהאוז להשכרה"
+  - "דירה חדשה להשכרה"
+  - "קבוצת פייסבוק דירות להשכרה"
+  - "קבוצת טלגרם דירות להשכרה"
+  - "לוח דירות להשכרה"
+
+# Domains never worth trialing as a listings source (search engines, generic
+# platforms, unrelated government/news/reference sites, etc).
+denylist_domains:
+  - google.com
+  - google.co.il
+  - bing.com
+  - duckduckgo.com
+  - wikipedia.org
+  - youtube.com
+  - facebook.com/help
+  - instagram.com
+  - twitter.com
+  - x.com
+  - linkedin.com
+  - gov.il
+  - nrg.co.il
+  - ynet.co.il
+  - walla.co.il
+  - mako.co.il
